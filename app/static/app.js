@@ -132,6 +132,14 @@ function setBusy(value) {
   }
 }
 
+// A restart of the free server wipes the demo data, so begin again instead of failing forever.
+async function startOver(error) {
+  if (error.message !== "Unknown sandbox") return false;
+  try { await reset(); } catch { showStartError(); return true; }
+  addMessage("error", "The demo server restarted, so your demo data was reset. Please try again.");
+  return true;
+}
+
 async function act(action) {
   if (busy || !openProposal) return;
   setBusy(true);
@@ -139,8 +147,8 @@ async function act(action) {
     const result = await api(action, { proposal_id: openProposal.id, chaos: $("chaos").checked });
     const fine = ["completed", "declined"].includes(result.status);
     addMessage(`result ${fine ? "" : "problem"}`, result.message, { tag: `Approval result: ${result.status}` });
-  } catch {
-    addMessage("error", "The result did not reach this page. Check the Refunds table before trying again. "
+  } catch (error) {
+    if (!await startOver(error)) addMessage("error", "The result did not reach this page. Check the Refunds table before trying again. "
       + "Approving again is safe and cannot pay twice.");
   }
   $("dialog").close();
@@ -163,11 +171,11 @@ async function send(text) {
     proposalId = turn.proposal_id;
   } catch (error) {
     pending.remove();
-    addMessage("error", error.status === 429 ? error.message : "Something went wrong. Please try again.");
+    if (!await startOver(error)) addMessage("error", error.status === 429 ? error.message : "Something went wrong. Please try again.");
   }
   await refresh().catch(() => {});
   setBusy(false);
-  const proposal = state.waiting.find((p) => p.id === proposalId);
+  const proposal = state?.waiting.find((p) => p.id === proposalId);
   if (proposal) showProposal(proposal);
   else $("input").focus();
 }
