@@ -2,7 +2,9 @@
 
 A support agent for an e-commerce operations team. It answers from policy with citations, prepares refunds for a person to approve, and never refunds the same order twice, even when a backend fails halfway.
 
-**Live app:** _add the link after deploying_
+**Live app:** https://opsledger-4rgo.onrender.com/
+
+No login or key is needed. It runs on a free server that sleeps after 15 minutes without visitors, so the first load can take about a minute. Replies usually take 5 to 15 seconds.
 
 ## The main idea
 
@@ -111,6 +113,7 @@ _To be written by the author._
 - **One refund per order.** There are no partial refunds.
 - **Fixed date.** "Today" is 30 December 2026, so the demo orders do not expire. Change it with `OPSLEDGER_TODAY`.
 - **Wordy replies.** The small model sometimes adds policy the user did not ask about, or explains a conflict clumsily.
+- **Demo data is temporary.** A server restart or redeploy clears it, and the page then starts a fresh demo.
 - **Free model limits.** Under heavy use the agent can reply that it is unavailable. Nothing changes when that happens.
 - **Tickets open without a click.** They only notify a person and never change an order or a refund.
 - **The carrier and payment provider are simulated.**
@@ -127,4 +130,5 @@ _To be written by the author._
 | `app/web.py`, `app/static/` | Web server and screen |
 | `app/db.py`, `app/seed.py`, `app/models.py` | Database, demo data, types |
 | `evals/` | The 15 eval cases, runner and saved results |
+| `render.yaml` | Deployment settings |
 | `docs/failure_log.md` | Notes on failures found while building |
