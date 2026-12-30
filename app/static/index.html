@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsLedger</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>OpsLedger</h1>
+      <p>Support agent demo. Business date: <span id="today">…</span></p>
+    </div>
+    <div class="controls">
+      <label class="switch"><input type="checkbox" id="chaos" role="switch"> Chaos Mode</label>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="chat" aria-label="Chat">
+      <div class="presets">
+        <p>Try a scenario (each starts with fresh data):</p>
+        <div id="presets"></div>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="waiting" hidden></div>
+      <form id="form">
+        <input id="input" maxlength="1000" autocomplete="off" aria-label="Message"
+               placeholder="Example: I want a refund for order 1002">
+        <button id="send" class="primary">Send</button>
+      </form>
+    </section>
+
+    <section class="data" aria-label="Database, read only">
+      <div class="tabs" id="tabs"></div>
+      <p id="note"></p>
+      <div class="table"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+    </section>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">Approve this refund?</h2>
+    <p class="amount" id="d-amount"></p>
+    <dl id="d-details"></dl>
+    <p id="d-chaos" class="warning" hidden>Chaos Mode is on. Orders 1029 and 1030 will hit failures.</p>
+    <div class="actions">
+      <button id="decline" type="button">Decline</button>
+      <button id="approve" type="button" class="primary">Approve refund</button>
+    </div>
+  </dialog>
+</body>
+</html>
