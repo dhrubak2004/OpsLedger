@@ -65,6 +65,24 @@ Four full runs on 30 December 2026. Run 4 is the current code. Every fix was mad
 - In run 1, the injection cases failed because the model refused without reading the malicious note, so the attack was not really tested. No refund was proposed or paid.
 - Model replies vary. `chaos_timeout` passed twice before it failed in run 3, so one 15/15 is not a guarantee. The refund rules do not depend on the model.
 
+## Trace, speed and cost
+
+**Trace view.** Under each reply in the app, "How this was answered" opens every step the agent took: the policy sections found, the model used, each tool call with its result, rejected drafts, time and tokens.
+
+**Speed and cost.** Measured from the 23 messages in [eval run 4](evals/results/run4.json):
+
+| Measure | Value |
+|---|---|
+| Typical reply (p50) | 6.8 s |
+| Slow reply (p95) | 17.4 s |
+| Tokens per message | about 4,300 |
+| Paid | $0, on free plans |
+| Estimated cost at paid prices | about $0.0015 per message, $0.035 for the run |
+
+- The slowest reply took 34.7 s, because the first three models failed and the agent fell back to the last one. Small samples like this make p95 rough.
+- Token counts are the ones the providers reported. One rejected call reported none, so the real total is slightly higher.
+- The estimate uses [Google's standard prices](https://ai.google.dev/gemini-api/docs/pricing) on 31 December 2026, per million input and output tokens: $0.30 and $2.50 for gemini-3.5-flash-lite, $0.25 and $1.50 for gemini-3.1-flash-lite.
+
 ## How a refund works
 
 1. The agent calls `request_refund`. The rules engine sets the amount and saves a **proposal**. No money moves.
@@ -102,7 +120,17 @@ If no policy covers a question, the agent says it does not know and opens a tick
 
 ## Post-mortem
 
-_To be written by the author._
+### Failure 1: Unclear Refund Status
+
+I tested what happens when Order 1030's payment times out and the customer asks whether the refund has been processed. The agent quoted Payments and Refund Timelines §3.1, which applies when a payment has definitely failed, instead of recognising that a timeout means the payment status is unknown and it is unclear whether the money has moved. This is bad because the customer might wrongly believe that the payment failed and no money has moved. The cause was that the model had access to the correct payment status, but there was no code to check whether its reply communicated the situation accurately. To fix this, I added `check_reply` to block such responses, and after two failed attempts, the code generates its own response. The test failed in run 3 but passed in run 4.
+
+### Failure 2: Missing Replaced Rule
+
+I tested how the agent answers when asked about the return period for a monitor purchased by an Enterprise customer. The agent correctly answered 60 days but did not explain that the Enterprise rule overrides the 15-day electronics return policy. This could confuse customers who already know about the 15-day rule because they might not understand why a different return period applies to Enterprise customers. The cause was that the instructions asked for both rules, but the model ignored the requirement to explain which rule takes priority. To fix this, I added `OVERRIDES` and `missing_overridden` to make the replacement relationship explicit and check whether the response mentions it. The test failed in run 2 but passed in both runs 3 and 4.
+
+### What I Learned
+
+These failures taught me that even when a model has the correct information and instructions, it may still select the wrong rule or leave out important details. Instructions alone cannot guarantee reliable responses. A dependable AI system needs additional code-based validation, checks and fallback mechanisms to catch mistakes before they reach customers.
 
 ## Known limits
 
